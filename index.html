@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enemy Pie — 주인공의 심리 변화 추적기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-950/80 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <span class="bg-amber-500 text-slate-950 font-black px-2.5 py-1 rounded text-xs tracking-wider">LESSON INTRO</span>
+            <h1 class="font-bold text-lg text-amber-400">Enemy Pie: 마음 조작 사건</h1>
+        </div>
+        <div id="progress" class="text-sm font-semibold text-slate-400">진행도: 0 / 6</div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto w-full p-4 flex-1 flex flex-col justify-center">
+        
+        <!-- 1. 캐릭터 소개 화면 (전신 모습 카드) -->
+        <div id="screen-intro" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-2xl fade-in">
+            <div class="text-center mb-6">
+                <span class="text-xs font-bold text-amber-400 tracking-widest uppercase">Character Profile</span>
+                <h2 class="text-2xl font-bold text-slate-100 mt-1">등장인물 미리보기</h2>
+                <p class="text-xs text-slate-400 mt-1">오늘 이야기 속에 등장하는 세 인물의 모습과 관계를 확인해보세요!</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-5 mb-8">
+                <!-- Narrator (주인공 전신) -->
+                <div class="bg-slate-900/90 border border-slate-700 p-4 rounded-xl text-center flex flex-col items-center">
+                    <div class="w-full h-64 rounded-lg overflow-hidden mb-3 bg-slate-950/50 flex items-center justify-center p-1 border border-slate-800">
+                        <img src="char-narrator.png" alt="Narrator" class="h-full w-auto object-contain" onerror="this.outerHTML='<div class=\'w-full h-full flex items-center justify-center text-5xl bg-emerald-950/80 text-emerald-400\'>👦</div>'">
+                    </div>
+                    <h3 class="font-bold text-emerald-400 text-base">Narrator (주인공)</h3>
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+                        Jeremy를 세상에서 가장 싫어하는 소년.<br>
+                        "Jeremy는 내 인생 최고의 적이야!"
+                    </p>
+                </div>
+
+                <!-- Jeremy (전신) -->
+                <div class="bg-slate-900/90 border border-slate-700 p-4 rounded-xl text-center flex flex-col items-center">
+                    <div class="w-full h-64 rounded-lg overflow-hidden mb-3 bg-slate-950/50 flex items-center justify-center p-1 border border-slate-800">
+                        <img src="char-jeremy.png" alt="Jeremy Ross" class="h-full w-auto object-contain" onerror="this.outerHTML='<div class=\'w-full h-full flex items-center justify-center text-5xl bg-amber-950/80 text-amber-400\'>👱‍♂️</div>'">
+                    </div>
+                    <h3 class="font-bold text-amber-400 text-base">Jeremy Ross</h3>
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+                        옆집으로 이사 온 밝고 사교적인 소년.<br>
+                        주인공의 'Enemy List' 1호 대상!
+                    </p>
+                </div>
+
+                <!-- Dad (아빠 전신) -->
+                <div class="bg-slate-900/90 border border-slate-700 p-4 rounded-xl text-center flex flex-col items-center">
+                    <div class="w-full h-64 rounded-lg overflow-hidden mb-3 bg-slate-950/50 flex items-center justify-center p-1 border border-slate-800">
+                        <img src="char-dad.png" alt="Dad" class="h-full w-auto object-contain" onerror="this.outerHTML='<div class=\'w-full h-full flex items-center justify-center text-5xl bg-blue-950/80 text-blue-400\'>👨‍🍳</div>'">
+                    </div>
+                    <h3 class="font-bold text-blue-400 text-base">Dad (아빠)</h3>
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+                        비밀 레시피로 파이를 만드는 아빠.<br>
+                        "Enemy Pie는 적을 없애는 최선의 방법이란다."
+                    </p>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button onclick="startQuiz()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-8 py-3.5 rounded-xl transition shadow-lg text-base">
+                    심리 변화 추적 시작하기 ➔
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. 6컷 퀴즈 화면 -->
+        <div id="screen-quiz" class="hidden grid md:grid-cols-2 gap-6 items-center fade-in">
+            <!-- 이미지 영역 -->
+            <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700 shadow-xl overflow-hidden">
+                <div class="bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs px-3 py-1.5 rounded-lg mb-2 font-medium flex items-center gap-1.5">
+                    <span>💡</span> <strong>관찰 팁:</strong> 주인공의 표정과 행동을 주의 깊게 살펴보세요!
+                </div>
+                <img id="img-panel" src="" alt="Scene" class="w-full h-auto rounded-xl object-cover aspect-[4/3] bg-slate-950">
+                <p id="img-caption" class="text-center text-xs text-amber-300 font-mono mt-2.5"></p>
+            </div>
+
+            <!-- 질문 & 선택지 영역 -->
+            <div class="flex flex-col gap-4">
+                <div class="bg-slate-800/60 border border-slate-700 p-5 rounded-2xl">
+                    <span id="cut-tag" class="text-xs font-bold text-amber-400 uppercase tracking-wider block mb-1">SCENE 01</span>
+                    <h3 id="question-text" class="text-lg font-bold text-slate-100 leading-snug"></h3>
+                </div>
+
+                <div id="options-container" class="flex flex-col gap-2.5">
+                    <!-- 선택지 버튼이 들어가는 곳 -->
+                </div>
+
+                <!-- 피드백 박스 -->
+                <div id="feedback-box" class="hidden p-4 rounded-xl border fade-in">
+                    <div id="feedback-title" class="font-bold text-sm mb-1"></div>
+                    <div id="feedback-text" class="text-xs text-slate-300 leading-relaxed mb-2"></div>
+                    <div id="intro-bridge" class="text-xs font-semibold text-amber-300 pt-2 border-t border-slate-700/50"></div>
+                    
+                    <!-- 정답을 맞춰야만 활성화되는 다음 버튼 -->
+                    <button id="next-btn" onclick="nextCut()" class="mt-3 w-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold py-2.5 rounded-lg transition shadow">
+                        다음 장면으로 이동 ➔
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 최종 결말 & 수업 연결 화면 -->
+        <div id="screen-end" class="hidden bg-slate-800/90 border border-slate-700 rounded-2xl p-8 text-center shadow-2xl fade-in">
+            <span class="text-4xl mb-3 block">🎉</span>
+            <h2 class="text-2xl font-bold text-amber-400 mb-2">심리 추적 완료!</h2>
+            <p class="text-slate-300 text-sm mb-6">
+                -100점짜리 최고의 적이었던 Jeremy가 하루 만에 **+100점짜리 친구**로 변했습니다!
+            </p>
+            
+            <div class="bg-slate-950/80 p-6 rounded-xl text-left border border-slate-700 mb-6 max-w-lg mx-auto">
+                <h4 class="font-bold text-amber-300 text-base mb-2 text-center">📖 오늘 본문 수업의 질문</h4>
+                <p class="text-sm text-slate-200 leading-relaxed text-center font-medium">
+                    주인공의 마음이 이렇게 크게 바뀐 <span class="text-amber-400 font-bold underline decoration-amber-500 decoration-2">진짜 이유</span>는 무엇일까요?<br><br>
+                    <strong>지금부터 본문을 함께 읽으며 찾아봅시다!</strong>
+                </p>
+            </div>
+            
+            <button onclick="location.reload()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold px-6 py-2.5 rounded-xl text-sm">
+                처음부터 다시 하기
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-3 text-xs text-slate-600">
+        Middle School 1st Grade Reading Class Intro Activity
+    </footer>
+
+    <script>
+        const quizData = [
+            {
+                img: 'panel-01.png',
+                caption: '"Jeremy Ross is my one and only enemy!"',
+                tag: 'SCENE 01 - Enemy List 작성',
+                q: 'Q1. 지금 주인공의 마음속 Jeremy 호감도 점수는 몇 점일까요?',
+                options: [
+                    { label: 'A) -100점 (내 인생 최고의 적! 생각만 해도 화가 난다)', correct: true },
+                    { label: 'B) 0점 (아무 관심 없다)', correct: false },
+                    { label: 'C) +100점 (사실은 친해지고 싶다)', correct: false }
+                ],
+                explain: '정답입니다! 삼진아웃 때 웃고 파티에 안 불렀다며 주인공은 Jeremy를 인생 유일한 적(-100점)으로 생각하고 있습니다.',
+                bridge: '👉 주인공의 표정에서 나타나는 극도로 화난 감정을 확인해 보세요.'
+            },
+            {
+                img: 'panel-02.png',
+                caption: 'Dad: "Enemy Pie is the fastest way to get rid of enemies."',
+                tag: 'SCENE 02 - 아빠의 비밀 제안',
+                q: 'Q2. 아빠가 \'Enemy Pie\'로 적을 없애주겠다고 했을 때, 주인공의 심정은?',
+                options: [
+                    { label: 'A) 무섭고 두려웠다', correct: false },
+                    { label: 'B) 신나고 통쾌했다! (드디어 적을 벌줄 수 있겠구나!)', correct: true },
+                    { label: 'C) 귀찮아서 아무 생각 없었다', correct: false }
+                ],
+                explain: '정답입니다! 주인공은 파이에 지독하고 나쁜 재료가 들어갈 것이라 기대하며 신나서 바라보고 있습니다.',
+                bridge: '👉 복수를 기대하며 들뜬 주인공의 눈빛을 관찰해 보세요.'
+            },
+            {
+                img: 'panel-03.png',
+                caption: 'Main Character: "Will these disgusting things go into the pie?"',
+                tag: 'SCENE 03 - 재료 거절',
+                q: 'Q3. 지렁이나 잡초 같은 징그러운 재료를 싹 다 거절당했을 때 주인공의 생각은?',
+                options: [
+                    { label: 'A) "아쉬운데... 대체 파이에 뭘 넣으시려는 거지?" (궁금증)', correct: true },
+                    { label: 'B) "휴, 다행이다. 지렁이는 넣으면 안 되지"', correct: false },
+                    { label: 'C) "아빠가 나를 놀리는구나!" (배신감)', correct: false }
+                ],
+                explain: '정답입니다! 아버지가 지렁이와 돌을 안 쓰자, 대체 무슨 비밀 재료가 들어갈지 호기심이 폭발한 표정입니다.',
+                bridge: '👉 눈을 동그랗게 뜨고 레시피를 궁금해하는 표정을 확인해 보세요.'
+            },
+            {
+                img: 'panel-04.png',
+                caption: 'Dad: "Spend a whole day with your enemy and be nice to him."',
+                tag: 'SCENE 04 - 비밀 규칙',
+                q: 'Q4. 싫어하는 Jeremy의 집에 가서 하루 동안 친절하게 놀아야 할 때 주인공의 마음은?',
+                options: [
+                    { label: 'A) "너무 신난다! 당장 달려가야지!"', correct: false },
+                    { label: 'B) "가기 진짜 싫다... 하지만 파이를 완성하려면 참아야 해"', correct: true },
+                    { label: 'C) "Jeremy가 나를 반겨줄 리가 없어"', correct: false }
+                ],
+                explain: '정답입니다! 적과 하루를 보내는 게 정말 내키지 않지만, 파이를 완성하기 위해 꾹 참고 시도하려는 갈등의 모습입니다.',
+                bridge: '👉 억지로 참으려는 주인공의 망설이는 표정을 살펴보세요.'
+            },
+            {
+                img: 'panel-05.png',
+                caption: 'Thought: "Wait... Jeremy is actually pretty fun?"',
+                tag: 'SCENE 05 - 함께 보낸 하루',
+                q: 'Q5. Jeremy와 트램펄린을 타며 신나게 놀 때, 주인공의 마음속에서 일어난 변화는?',
+                options: [
+                    { label: 'A) "여전히 싫어! 가짜로 웃어주는 거야"', correct: false },
+                    { label: 'B) "어...? 생각보다 되게 재밌는데? 내가 알던 애가 맞나?"', correct: true },
+                    { label: 'C) "얼른 집에 가서 파이나 먹고 싶다"', correct: false }
+                ],
+                explain: '정답입니다! 직접 놀아보니 Jeremy는 친절하고 재미있는 아이였습니다. 주인공의 오해가 깨지는 결정적 순간(Turning Point)입니다.',
+                bridge: '👉 환하게 웃으며 즐거워하는 주인공의 진짜 표정을 관찰해 보세요!'
+            },
+            {
+                img: 'panel-06.png',
+                caption: 'Main Character: "I lost my best enemy today!"',
+                tag: 'SCENE 06 - 적을 없애는 법',
+                q: 'Q6. 하루가 끝난 뒤, 주인공의 마음속 Jeremy 호감도 점수는 어떻게 바뀌었을까요?',
+                options: [
+                    { label: 'A) -100점 ➔ +100점 (최고의 적을 잃고, 좋은 친구를 얻었다!)', correct: true },
+                    { label: 'B) -100점 ➔ -200점 (더 싫어졌다)', correct: false },
+                    { label: 'C) 여전히 0점 (아무 감정 없다)', correct: false }
+                ],
+                explain: '정답입니다! 아빠가 말한 "적을 없앤다"는 뜻은 싸워 이긴 게 아니라, 친구가 되어 적을 없앤 것이었습니다.',
+                bridge: '👉 사이좋게 파이를 나눠 먹는 두 소년의 행복한 미소를 확인해 보세요.'
+            }
+        ];
+
+        let currentCut = 0;
+
+        function startQuiz() {
+            document.getElementById('screen-intro').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            loadCut(0);
+        }
+
+        function loadCut(index) {
+            currentCut = index;
+            const data = quizData[index];
+
+            document.getElementById('progress').innerText = `진행도: ${index + 1} / 6`;
+            document.getElementById('img-panel').src = data.img;
+            document.getElementById('img-caption').innerText = data.caption;
+            document.getElementById('cut-tag').innerText = data.tag;
+            document.getElementById('question-text').innerText = data.q;
+
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+            
+            data.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.id = `opt-btn-${idx}`;
+                btn.className = "w-full text-left bg-slate-700/70 hover:bg-slate-700 text-slate-200 border border-slate-600 p-3.5 rounded-xl transition font-medium text-xs leading-relaxed";
+                btn.innerText = opt.label;
+                btn.onclick = () => checkAnswer(opt.correct, data, idx);
+                optsContainer.appendChild(btn);
+            });
+
+            document.getElementById('feedback-box').classList.add('hidden');
+            optsContainer.classList.remove('hidden');
+        }
+
+        function checkAnswer(isCorrect, data, btnIdx) {
+            const fbBox = document.getElementById('feedback-box');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbText = document.getElementById('feedback-text');
+            const fbBridge = document.getElementById('intro-bridge');
+            const nextBtn = document.getElementById('next-btn');
+
+            if (isCorrect) {
+                fbBox.className = "p-4 rounded-xl border fade-in bg-emerald-950/40 border-emerald-500/40";
+                fbTitle.className = "font-bold text-sm mb-1 text-emerald-400";
+                fbTitle.innerText = "🎯 정답입니다! 주인공의 표정과 감정을 제대로 파악했어요.";
+                
+                fbText.innerText = data.explain;
+                fbBridge.innerText = data.bridge;
+
+                document.getElementById('options-container').classList.add('hidden');
+                fbBox.classList.remove('hidden');
+                nextBtn.classList.remove('hidden');
+            } else {
+                const clickedBtn = document.getElementById(`opt-btn-${btnIdx}`);
+                clickedBtn.className = "w-full text-left bg-rose-950/50 text-rose-300 border border-rose-500/50 p-3.5 rounded-xl font-medium text-xs leading-relaxed cursor-not-allowed opacity-60";
+                clickedBtn.disabled = true;
+
+                fbBox.className = "p-4 rounded-xl border fade-in bg-rose-950/30 border-rose-500/30";
+                fbTitle.className = "font-bold text-sm mb-1 text-rose-400";
+                fbTitle.innerText = "❌ 오답입니다. 주인공의 표정을 다시 한번 주의 깊게 살펴보세요!";
+                
+                fbText.innerText = "그림 속 인물의 표정과 눈빛을 다시 확인하고 다른 답을 골라보세요.";
+                fbBridge.innerText = "💡 힌트: " + data.bridge;
+
+                fbBox.classList.remove('hidden');
+                nextBtn.classList.add('hidden'); // 정답 맞출 때까지 다음 버튼 차단
+            }
+        }
+
+        function nextCut() {
+            if (currentCut + 1 < quizData.length) {
+                loadCut(currentCut + 1);
+            } else {
+                document.getElementById('screen-quiz').classList.add('hidden');
+                document.getElementById('screen-end').classList.remove('hidden');
+                document.getElementById('progress').innerText = `진행도: 6 / 6`;
+            }
+        }
+    </script>
+</body>
+</html>
